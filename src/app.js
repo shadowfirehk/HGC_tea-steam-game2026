@@ -1,3 +1,5 @@
+const playEffect = (cue) => window.teaAudio?.play(cue);
+
 const ingredients = [
   { id: "honeysuckle", name: "金銀花", sprite: 0, clue: "中藥舖多見淡黃至灰綠的乾燥花蕾，細長微皺，帶微小絨毛。", prep: "後下輕煎", tag: "清熱", lore: "金銀花屬花葉類藥材，芳香成分與綠原酸怕久煮；宜後下或中火短煎，不應猛火長時間熬煮。" },
   { id: "chrysanthemum", name: "菊花", sprite: 1, clue: "花香清雅，常配入清熱明目的飲品。", prep: "輕洗花瓣", tag: "清潤", lore: "菊花茶從藥用走向日常，反映唐宋以後藥草湯逐漸進入家庭生活。" },
@@ -1213,6 +1215,7 @@ function selectTea(teaId) {
     openArchiveModal(activeTea.id);
     return;
   }
+  playEffect("start");
   gathered = new Set();
   gatherScore = 100;
   wrongPicks = 0;
@@ -1369,6 +1372,7 @@ function verifyDilemma(answerIndex) {
   if (dilemmaAnswered) return;
   dilemmaAnswered = true;
   dilemmaCorrect = answerIndex === activeTea.dilemma.answer;
+  playEffect(dilemmaCorrect ? "correct" : "retry");
   $("#dilemma-feedback").textContent = dilemmaCorrect
     ? `判斷正確。${activeTea.dilemma.explain}`
     : `這次判斷未夠貼地。${activeTea.dilemma.explain}`;
@@ -1381,6 +1385,7 @@ function verifyHistory(answerIndex) {
   if (historyAnswered) return;
   historyAnswered = true;
   historyCorrect = answerIndex === activeTea.historyQuestion.answer;
+  playEffect(historyCorrect ? "correct" : "retry");
   $("#history-feedback").textContent = historyCorrect
     ? `答對了。${activeTea.historyQuestion.explain}`
     : `未中，但記住：${activeTea.historyQuestion.explain}`;
@@ -1460,12 +1465,14 @@ function verifyIngredient(answerId) {
   const expectedId = activeTea.ingredients.find((id) => !gathered.has(id));
   if (!expectedId) return;
   if (answerId === expectedId) {
+    playEffect("gather");
     gathered.add(answerId);
     const item = ingredientById(answerId);
     addInsight(`${item.name}：${item.lore}`);
     coachLine.textContent = `答中：${item.name}。你不只認得名字，也把它放回嶺南生活脈絡。`;
     renderGather();
   } else {
+    playEffect("retry");
     wrongPicks += 1;
     gatherScore = Math.max(0, gatherScore - difficulty().wrongPenalty);
     coachLine.textContent = `${ingredientById(answerId).name} 不是這一味。扣 10 分，但錯誤會提醒你重新看線索。`;
@@ -1528,6 +1535,7 @@ function stopNeedle() {
 
 function hitPrep() {
   const hit = needle >= 37 && needle <= 63;
+  playEffect(hit ? "correct" : "retry");
   prepScore += hit ? 20 : 8;
   coachLine.textContent = hit ? "手勢漂亮。老店師傅會點頭，雖然未必會把祖傳秘方告訴你。" : "差一點點。藥材還能用，只是香氣沒那麼完整。";
   prepIndex += 1;
@@ -1603,12 +1611,14 @@ function renderCook() {
   document.querySelectorAll("[data-water]").forEach((button) => {
     button.addEventListener("click", () => {
       water = Math.max(0, water + Number(button.dataset.water));
+      playEffect("pour");
       updateCookUi();
     });
   });
   document.querySelectorAll("[data-heat]").forEach((button) => {
     button.addEventListener("click", () => {
       heat = button.dataset.heat;
+      playEffect(button.dataset.heat === "off" ? "tap" : "simmer");
       coachLine.textContent =
         heat === "medium" && containsIngredient("honeysuckle") ? "中火平煎正確。金銀花質地輕浮，微沸即可，能保留芳香成分。" :
         heat === "high" && containsIngredient("honeysuckle") ? "溫度過高。金銀花的揮發性有效成分會隨大量蒸氣流失，綠原酸也可能因久熱而降解。" :
@@ -2085,6 +2095,7 @@ function badgeForScore(total, record = loadRecord()) {
 
 function renderResult() {
   stopCooking();
+  playEffect("finish");
   const waterPenalty = Math.min(35, Math.round(Math.abs(water - activeTea.water) / 60));
   const timePenalty = Math.min(35, Math.round(Math.abs(cookTime - activeTea.time) * 1.4));
   const heatBonus = activeTea.preferredHeat ? 0 : heat === "low" || heat === "off" ? 12 : 0;

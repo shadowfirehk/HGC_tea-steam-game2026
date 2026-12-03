@@ -22,12 +22,18 @@
     <div class="texture" aria-hidden="true"></div>
 
     <header class="topbar">
+      <div class="topbar-row">
       <div class="brand-lockup" aria-label="涼茶歷史 STEAM 煲製局">
         <span class="brand-mark">茶</span>
         <span>
           <strong>涼茶歷史 STEAM 煲製局</strong>
           <small>Hong Kong herbal tea STEAM game</small>
         </span>
+      </div>
+      <div class="audio-controls" role="group" aria-label="聲音設定">
+        <button type="button" data-audio="music" aria-label="配樂" aria-pressed="true">配樂 <span>開</span></button>
+        <button type="button" data-audio="effects" aria-label="音效" aria-pressed="true">音效 <span>開</span></button>
+      </div>
       </div>
       <nav aria-label="主要導覽">
         <a href="#award-showcase">展示</a>
@@ -200,6 +206,7 @@
     <div class="school-badge" aria-label="學校名稱">基督教聖約教會堅樂中學</div>
     <div id="archive-modal-root" class="archive-modal-root" aria-live="polite"></div>
 
+    <script src="./src/audio.js" defer></script>
     <script src="./src/app.js" defer></script>
   </body>
 </html>

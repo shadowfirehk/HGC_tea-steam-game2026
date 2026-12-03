@@ -102,6 +102,32 @@ img {
   backdrop-filter: blur(18px);
 }
 
+.topbar-row,
+.audio-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.topbar-row {
+  gap: 0.55rem 1.5rem;
+}
+
+.audio-controls button {
+  color: #fffaf0;
+  background: var(--tile-dark);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  padding: 0.35rem 0.55rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.audio-controls button[aria-pressed="true"] span {
+  color: #ffe29a;
+}
+
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -2853,6 +2879,11 @@ body.has-archive-modal {
 }
 
 @media (max-width: 920px) {
+  .topbar-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .lingnan-context,
   .tcm-grid {
     grid-template-columns: 1fr;
@@ -3097,6 +3128,11 @@ body.has-archive-modal {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 0.4rem;
+  }
+
+  .topbar-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .topbar a {
